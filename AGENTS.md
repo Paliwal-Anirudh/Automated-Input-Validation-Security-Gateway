@@ -8,7 +8,9 @@ This is a modular monolith. Do not turn it into a web service, microservice syst
 
 ## Current module map
 
-- input_gateway/main.py: CLI orchestration and commands.
+- input_gateway/main.py: CLI orchestration and commands; scan_text() is the shared scan pipeline.
+- input_gateway/web.py: local web page and JSON API (`serve` command) that delegates to scan_text(); see docs/adr/0001-local-web-scan-page.md.
+- input_gateway/web_static/: static assets for the web page.
 - input_gateway/normalizer.py: Unicode and text normalization.
 - input_gateway/rules.py: detection rules, optional allowlist/format rules, overrides, and heuristic signals.
 - input_gateway/scorer.py: additive risk aggregation.

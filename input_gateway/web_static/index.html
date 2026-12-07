@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Scan untrusted text and get an allow, warn, or block decision from the Input Validation Security Gateway." />
+    <meta name="theme-color" content="#edeff1" />
+    <title>Input Inspection - Security Gateway</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">IG</span>
+          <div>
+            <p class="brand-name">Input Validation Security Gateway</p>
+            <h1 class="page-title">Input inspection</h1>
+          </div>
+        </div>
+        <dl class="settings" aria-label="Gateway settings">
+          <div class="setting">
+            <dt>Warn at</dt>
+            <dd id="setting-warn">-</dd>
+          </div>
+          <div class="setting">
+            <dt>Block at</dt>
+            <dd id="setting-block">-</dd>
+          </div>
+          <div class="setting">
+            <dt>AI second opinion</dt>
+            <dd id="setting-ai">-</dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel input-panel" aria-labelledby="input-heading">
+        <div class="panel-head">
+          <h2 id="input-heading" class="panel-title">Untrusted input</h2>
+          <div class="samples" role="group" aria-label="Load a sample input">
+            <span class="samples-label">Samples</span>
+            <button type="button" class="chip" data-sample="benign">Benign</button>
+            <button type="button" class="chip" data-sample="sqli">SQL</button>
+            <button type="button" class="chip" data-sample="xss">Script</button>
+            <button type="button" class="chip" data-sample="mixed">Mixed</button>
+          </div>
+        </div>
+
+        <form id="scan-form" class="scan-form" novalidate>
+          <label for="scan-input" class="sr-only">Text to scan</label>
+          <textarea
+            id="scan-input"
+            name="text"
+            class="scan-input"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="Paste a form value, query parameter, or file contents to inspect..."
+            aria-describedby="char-count scan-hint"
+          ></textarea>
+          <div class="form-foot">
+            <p id="char-count" class="char-count" aria-live="polite">0 characters</p>
+            <div class="form-actions">
+              <span id="scan-hint" class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
+              <button type="submit" id="scan-button" class="primary-button" disabled>Scan input</button>
+            </div>
+          </div>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="panel verdict-panel" aria-labelledby="verdict-heading" aria-live="polite" aria-busy="false" id="verdict-panel">
+        <h2 id="verdict-heading" class="panel-title">Decision</h2>
+
+        <div id="verdict-empty" class="empty-state">
+          <p class="empty-title">No input scanned yet</p>
+          <p class="empty-body">Results show the deterministic decision, the weighted score against each threshold, and every rule that matched.</p>
+        </div>
+
+        <div id="verdict-result" class="verdict-result" hidden>
+          <div class="verdict-line">
+            <p id="verdict-word" class="verdict-word" data-decision="allow">allow</p>
+            <p class="verdict-score">
+              <span class="verdict-score-label">Risk score</span>
+              <span id="verdict-score" class="verdict-score-value">0</span>
+            </p>
+          </div>
+
+          <div class="track" aria-hidden="true">
+            <div class="track-zones">
+              <span class="zone zone-allow" id="zone-allow"></span>
+              <span class="zone zone-warn" id="zone-warn"></span>
+              <span class="zone zone-block" id="zone-block"></span>
+            </div>
+            <span class="track-marker" id="track-marker"></span>
+            <div class="track-ticks">
+              <span class="tick" id="tick-warn"></span>
+              <span class="tick" id="tick-block"></span>
+            </div>
+          </div>
+
+          <p id="verdict-summary" class="verdict-summary"></p>
+
+          <dl class="facts">
+            <div class="fact">
+              <dt>SHA-256</dt>
+              <dd id="fact-hash" class="mono truncate"></dd>
+            </div>
+            <div class="fact">
+              <dt>Length</dt>
+              <dd id="fact-length" class="mono"></dd>
+            </div>
+            <div class="fact">
+              <dt>AI assessment</dt>
+              <dd id="fact-ai"></dd>
+            </div>
+          </dl>
+
+          <h3 class="subhead">Rule hits <span id="hit-count" class="count"></span></h3>
+          <ul id="hit-list" class="hit-list"></ul>
+          <p id="no-hits" class="no-hits" hidden>No rules matched. That does not prove the input is safe for every context.</p>
+        </div>
+      </section>
+
+      <section class="panel history-panel" aria-labelledby="history-heading">
+        <div class="panel-head">
+          <h2 id="history-heading" class="panel-title">Recent decisions</h2>
+          <button type="button" id="history-refresh" class="ghost-button">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th scope="col">Time (UTC)</th>
+                <th scope="col">Decision</th>
+                <th scope="col" class="num">Score</th>
+                <th scope="col">Reasons</th>
+                <th scope="col">Input hash</th>
+              </tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+        <p id="history-empty" class="no-hits" hidden>No decisions recorded yet.</p>
+      </section>
+    </main>
+
+    <footer class="footnote">
+      <p>Signature matches are indicators, not proof of an attack, and the score is not a probability. Raw input is never stored; the audit log keeps only a hash, length, and matched rules.</p>
+    </footer>
+  </body>
+</html>
