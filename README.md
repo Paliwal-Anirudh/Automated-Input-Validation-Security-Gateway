@@ -6,7 +6,9 @@ A modular, CLI-first gateway that normalizes input, evaluates rules, scores risk
 
 ```text
 input_gateway/
-|- main.py         # CLI entrypoint: scan, history, ai-assess
+|- main.py         # CLI entrypoint: scan, history, ai-assess, serve
+|- web.py          # Local web page + JSON API over the scan pipeline (stdlib http.server)
+|- web_static/     # index.html, app.js, styles.css for the web page
 |- normalizer.py   # Input normalization and Unicode cleanup
 |- rules.py        # Rule engine, rule tags, overrides, optional allowlist validators
 |- scorer.py       # Weighted risk score aggregation
@@ -55,6 +57,19 @@ Run AI assessment only:
 python -m input_gateway.main ai-assess --text "example input"
 python -m input_gateway.main ai-assess --file ./sample.txt --config-report ./report.json
 ```
+
+Serve the local web scanning page (standard library only, no extra dependencies):
+```bash
+python -m input_gateway.main serve                      # http://127.0.0.1:8000
+python -m input_gateway.main serve --host 0.0.0.0 --port 8080
+```
+
+The page runs the same pipeline as `scan` (`input_gateway.main.scan_text`) and writes to the same JSONL log and SQLite history. Endpoints:
+- `POST /api/scan` with `{"text": "..."}` (`Content-Type: application/json`) returns the scan report.
+- `GET /api/history?limit=N` returns recent decisions (capped at 50).
+- `GET /api/settings` returns thresholds, `max_input_chars`, and whether AI is enabled. It never returns credentials.
+
+Invalid, oversized, or failing requests return the same fail-safe `block` error report. The server binds to `127.0.0.1` by default and has no authentication. Only bind to a wider interface on a trusted network, because anyone who can reach it can submit scans and read decision history.
 
 Alternative wrapper entrypoint:
 ```bash
